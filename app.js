@@ -36,11 +36,13 @@ loginForm.addEventListener('submit', async (e) => {
   const password = document.getElementById('login-password').value
 
   const { data, error } = await client.auth.signInWithPassword({ email, password })
+  
   if (error) {
-    loginError.textContent = 'No se pudo iniciar sesión. Verifica correo y contraseña.'
-    loginError.classList.remove('hidden')
-    return
-  }
+  loginError.textContent = 'Error real: ' + error.message
+  loginError.classList.remove('hidden')
+  return
+}
+
   currentUser = data.user
   showApp()
 })
