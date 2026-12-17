@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'https://ebybcsqwtfgcybfdcxsx.supabase.co'
-const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_CLAVE_ANON_PUBLICA'
+const SUPABASE_URL = 'https://ebybcsqwtfgcybfdcxsx.supabase.co/rest/v1/' 
+const SUPABASE_ANON_KEY = 'sb_publishable_jqsFpWoT6Im0Kp5z-597Ew_L8uyf-3J '
 
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
