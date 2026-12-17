@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PsicoGestor Clínico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col">
+
+  <!-- PANTALLA DE INICIO DE SESIÓN -->
+  <div id="login-view" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 w-full max-w-sm">
+      <h1 class="text-xl font-semibold text-slate-800 mb-1">PsicoGestor Clínico</h1>
+      <p class="text-sm text-slate-500 mb-6">Acceso privado a fichas clínicas</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Correo electrónico</label>
+          <input type="email" id="login-email" placeholder="correo@ejemplo.cl" required
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Contraseña</label>
+          <input type="password" id="login-password" placeholder="••••••••" required
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+        <button type="submit"
+          class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-lg text-sm font-medium transition cursor-pointer">
+          Ingresar
+        </button>
+        <p id="login-error" class="text-xs text-red-600 hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-view" class="hidden flex-1 flex flex-col h-screen overflow-hidden">
+    <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <h1 class="font-semibold text-teal-700 text-base md:text-lg">PsicoGestor Clínico</h1>
+        <span id="save-status" class="text-xs text-slate-400">Listo</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggle-privacy"
+          class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 transition cursor-pointer">
+          Ocultar nombres
+        </button>
+        <button id="logout-btn"
+          class="text-xs px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          Salir
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+      <!-- BARRA LATERAL: PACIENTES -->
+      <aside class="w-full md:w-72 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col max-h-56 md:max-h-none">
+        <div class="p-3 border-b border-slate-200 space-y-2">
+          <button id="new-patient-btn"
+            class="w-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium py-2 rounded-lg transition cursor-pointer">
+            + Nuevo paciente
+          </button>
+          <input type="text" id="search-patient" placeholder="Buscar por nombre o código..."
+            class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+        <div id="patient-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      </aside>
+
+      <!-- ÁREA PRINCIPAL -->
+      <main class="flex-1 overflow-y-auto p-4 md:p-6">
+        <div id="empty-state" class="h-full flex items-center justify-center text-slate-400 text-sm text-center p-6">
+          Selecciona un paciente de la lista o crea uno nuevo para comenzar.
+        </div>
+
+        <div id="patient-detail" class="hidden max-w-4xl mx-auto space-y-6">
+          <!-- CABECERA DEL PACIENTE -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 id="patient-title" class="text-lg font-semibold text-slate-800"></h2>
+              <p id="patient-subtitle" class="text-xs text-slate-500 mt-1"></p>
+            </div>
+            <div class="flex items-center gap-4">
+              <label class="text-xs text-slate-700 flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-addiction" class="rounded text-teal-600">
+                Módulo Adicciones
+              </label>
+              <select id="field-status" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="activo">Activo</option>
+                <option value="pausa">En pausa</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- PANEL RÁPIDO ADICCIONES -->
+          <div id="addiction-panel" class="bg-teal-50/70 border border-teal-200 p-4 rounded-2xl grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-teal-900 mb-1">Sustancia / Conducta principal</label>
+              <input type="text" id="field-substance" placeholder="Ej. Alcohol, Cannabis, Juego"
+                class="w-full px-3 py-1.5 bg-white border border-teal-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-teal-900 mb-1">Etapa del cambio</label>
+              <select id="field-stage" class="w-full px-3 py-1.5 bg-white border border-teal-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Precontemplación">Precontemplación</option>
+                <option value="Contemplación">Contemplación</option>
+                <option value="Preparación">Preparación</option>
+                <option value="Acción">Acción</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Recaída">Recaída</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-teal-900 mb-1">Último consumo / episodio</label>
+              <input type="date" id="field-last-use"
+                class="w-full px-3 py-1.5 bg-white border border-teal-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+          </div>
+
+          <!-- REGISTRO DE SESIÓN EN VIVO -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-sm font-semibold text-slate-800">Registro de Sesión en Vivo</h3>
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <select id="event-type" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                  <option value="sesion">Sesión regular</option>
+                  <option value="hito">Hito positivo</option>
+                  <option value="deslice">Deslice / Recaída</option>
+                </select>
+                <input type="text" id="event-mood" placeholder="Estado anímico"
+                  class="w-36 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <label class="flex items-center gap-1.5 text-slate-600">
+                  Craving (0-10):
+                  <input type="number" id="event-craving" min="0" max="10" value="0"
+                    class="w-16 border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                </label>
+              </div>
+            </div>
+
+            <textarea id="session-notes" rows="6" placeholder="Escribe aquí las notas durante la sesión..."
+              class="w-full p-3.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+
+            <input type="text" id="session-agreements" placeholder="Acuerdos o actividad para la próxima sesión (opcional)..."
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="save-event-btn"
+                class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium px-4 py-2 rounded-lg transition cursor-pointer">
+                Guardar en historial
+              </button>
+              <span class="text-xs text-slate-400">Los datos de cabecera se guardan automáticamente</span>
+            </div>
+          </div>
+
+          <!-- HISTORIAL / LÍNEA DE TIEMPO -->
+          <div class="space-y-3 pb-8">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-800">Historial y Línea de Tiempo</h3>
+              <select id="filter-event-type" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1 bg-white">
+                <option value="todos">Todos los registros</option>
+                <option value="sesion">Solo sesiones</option>
+                <option value="hito">Solo hitos</option>
+                <option value="deslice">Solo deslices / recaídas</option>
+              </select>
+            </div>
+            <div id="timeline-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
