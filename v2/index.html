@@ -10,10 +10,12 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
+      #modalFicha { position: static !important; background: transparent !important; padding: 0 !important; }
+      #modalFicha > div { box-shadow: none !important; border: none !important; max-height: none !important; overflow: visible !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen">
   <!-- Login -->
   <main id="loginView" class="max-w-md mx-auto mt-16 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
     <h1 class="text-xl font-bold text-teal-900 mb-1">PsicoGestor Clínico v2.0</h1>
@@ -35,143 +37,223 @@
   </main>
 
   <!-- App v2.0 -->
-  <div id="appView" class="hidden min-h-screen flex flex-col md:flex-row">
-    <!-- Sidebar izquierda -->
-    <aside id="sidebarPanel" class="no-print w-full md:w-72 shrink-0 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-teal-900">PsicoGestor v2.0</span>
-        <div class="flex gap-1.5">
-          <button id="btnToggleNombres" type="button" class="text-xs border border-slate-300 px-2 py-1 rounded-lg hover:bg-slate-50">
-            Ocultar
+  <div id="appView" class="hidden max-w-6xl mx-auto p-4 md:p-6 space-y-4">
+    <header class="no-print bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-teal-900">
+          PsicoGestor Clínico <span class="text-xs font-normal bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">v2.0</span>
+        </h1>
+        <p id="statusBar" class="text-xs text-slate-500">Conectando...</p>
+      </div>
+      <div class="ml-auto flex flex-wrap gap-2">
+        <button id="btnNuevoPaciente" type="button" class="bg-teal-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-teal-800">
+          + Nuevo paciente
+        </button>
+        <button id="btnToggleNombres" type="button" class="border border-slate-300 bg-white px-3 py-2 rounded-lg text-sm hover:bg-slate-50">
+          Ocultar nombres
+        </button>
+        <button id="btnSalir" type="button" class="border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm hover:bg-red-50">
+          Salir
+        </button>
+      </div>
+    </header>
+
+    <!-- Ventana principal de pacientes -->
+    <main class="no-print bg-white border border-slate-200 rounded-2xl p-4 md:p-5 space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <input id="buscarPaciente" type="search" placeholder="Buscar por nombre o código..." class="flex-1 min-w-[220px] border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        <select id="filtroTipo" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+          <option value="todos">Todos los módulos</option>
+          <option value="general">General / Psicoterapia</option>
+          <option value="adicciones">Adicciones</option>
+          <option value="abuso">Abuso / Trauma</option>
+          <option value="infanto_juvenil">Infanto-juvenil</option>
+          <option value="familiar">Pareja / Familia</option>
+        </select>
+      </div>
+
+      <div id="gridPacientes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </main>
+  </div>
+
+  <!-- MODAL PACIENTE (CABECERA + PESTAÑAS; FICHA OCULTA POR DEFECTO) -->
+  <div id="modalFicha" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-3 md:p-6 z-50">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-5xl max-h-[92vh] overflow-y-auto p-5 md:p-6 space-y-5">
+      <!-- Cuadro de cabecera del paciente -->
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
+        <div>
+          <h2 id="modalTituloNombre" class="text-xl font-bold text-slate-900"></h2>
+          <p id="modalSubtitulo" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="no-print flex flex-wrap items-center gap-2">
+          <button id="btnToggleFicha" type="button" class="bg-teal-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-teal-800">
+            Ver ficha clínica
           </button>
-          <button id="btnSalir" type="button" class="text-xs border border-red-200 text-red-700 px-2 py-1 rounded-lg hover:bg-red-50">
-            Salir
+          <button id="btnVerHistorial" type="button" class="border border-slate-300 bg-emerald-50 text-teal-950 px-3 py-1.5 rounded-lg text-sm font-medium">
+            Historial / Sesiones
+          </button>
+          <button id="btnImprimirFicha" type="button" class="border border-slate-300 px-3 py-1.5 rounded-lg text-sm hover:bg-slate-50">
+            Imprimir / PDF
+          </button>
+          <button id="btnCerrarModalFicha" type="button" class="border border-slate-300 px-3 py-1.5 rounded-lg text-sm hover:bg-slate-50">
+            Cerrar ✕
           </button>
         </div>
       </div>
 
-      <button id="btnNuevoPaciente" type="button" class="w-full bg-teal-700 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-teal-800">
-        + Nuevo paciente
-      </button>
+      <!-- SECCIÓN FICHA CLÍNICA (OCULTA HASTA HACER CLIC EN "VER FICHA CLÍNICA") -->
+      <section id="seccionFichaClinica" class="hidden space-y-4 border border-slate-200 rounded-2xl p-4 bg-slate-50/40">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-teal-900">Ficha clínica</h3>
+          <button id="btnOcultarFicha" type="button" class="no-print text-xs text-slate-600 underline">
+            Ocultar ficha
+          </button>
+        </div>
 
-      <input id="buscarPaciente" type="search" placeholder="Buscar por nombre o código..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- CUADRO 1: Encuadre y datos base -->
+          <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-white">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-teal-900">
+              Cuadro 1 · Datos base y encuadre
+            </h4>
 
-      <p id="statusBar" class="text-[11px] text-slate-400">Conectando...</p>
-
-      <div id="listaPacientes" class="space-y-1 max-h-[65vh] overflow-y-auto"></div>
-    </aside>
-
-    <!-- Panel derecho: Módulo de ficha clínica -->
-    <main id="fichaPanel" class="flex-1 p-4 md:p-6 space-y-4">
-      <div id="emptyState" class="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 text-sm">
-        Haz clic en el nombre de un paciente para abrir su módulo de ficha clínica.
-      </div>
-
-      <div id="fichaModulo" class="hidden space-y-4 max-w-5xl">
-        <!-- Cabecera tipo tarjeta -->
-        <header class="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <button id="btnVolverLista" type="button" class="no-print md:hidden border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
-              ← Lista
-            </button>
             <div>
-              <h2 id="fichaNombre" class="text-xl font-semibold text-slate-900"></h2>
-              <p id="fichaMeta" class="text-xs text-slate-500 mt-0.5"></p>
+              <label class="block text-xs text-slate-600 mb-1">Nombre o identificador</label>
+              <input id="fcNombre" type="text" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm" />
             </div>
-          </div>
 
-          <div class="no-print flex flex-wrap items-center gap-3">
-            <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-              <input id="fcModuloActivo" type="checkbox" checked class="rounded border-slate-300 text-teal-700" />
-              <span id="fcModuloLabel">Módulo Activo</span>
-            </label>
-            <select id="fcEstado" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
-              <option value="Activo">Activo</option>
-              <option value="Evaluación inicial">Evaluación inicial</option>
-              <option value="Seguimiento">Seguimiento</option>
-              <option value="Alta / Cierre">Alta / Cierre</option>
-            </select>
-            <button id="btnImprimir" type="button" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm hover:bg-slate-50">
-              Imprimir / PDF
-            </button>
-          </div>
-        </header>
-
-        <!-- CUADRO 1: Encuadre y datos base -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Tipo de paciente / módulo</label>
-              <select id="fcTipoCaso" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-                <option value="general">General / Psicoterapia</option>
-                <option value="adicciones">Adicciones</option>
-                <option value="abuso">Abuso / Trauma</option>
-                <option value="infanto_juvenil">Infanto-juvenil</option>
-                <option value="familiar">Pareja / Familia</option>
-              </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Tipo de paciente / módulo</label>
+                <select id="fcTipoCaso" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+                  <option value="general">General / Psicoterapia</option>
+                  <option value="adicciones">Adicciones</option>
+                  <option value="abuso">Abuso / Trauma</option>
+                  <option value="infanto_juvenil">Infanto-juvenil</option>
+                  <option value="familiar">Pareja / Familia</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Estado</label>
+                <select id="fcEstado" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+                  <option value="Activo">Activo</option>
+                  <option value="Evaluación inicial">Evaluación inicial</option>
+                  <option value="Seguimiento">Seguimiento</option>
+                  <option value="Alta / Cierre">Alta / Cierre</option>
+                </select>
+              </div>
             </div>
+
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Riesgo clínico</label>
-              <select id="fcRiesgo" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <label class="block text-xs text-slate-600 mb-1">Riesgo clínico</label>
+              <select id="fcRiesgo" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
                 <option value="Bajo">Bajo</option>
                 <option value="Moderado">Moderado</option>
                 <option value="Alto">Alto</option>
               </select>
             </div>
+
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Nombre o identificador</label>
-              <input id="fcNombre" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              <label class="block text-xs text-slate-600 mb-1">Motivo de consulta / anamnesis</label>
+              <textarea id="fcAnamnesis" rows="4" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm"></textarea>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Motivo de consulta / anamnesis breve</label>
-            <textarea id="fcAnamnesis" rows="3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
-          </div>
-        </section>
+          <!-- CUADRO 2: Módulo dinámico según tipo de paciente -->
+          <div id="cuadroModulo" class="border border-emerald-200 rounded-xl p-4 space-y-3 bg-emerald-50/50">
+            <div class="flex items-center justify-between gap-2">
+              <h4 id="fcModuloTitulo" class="text-xs font-bold uppercase tracking-wide text-teal-900">
+                Cuadro 2 · Módulo clínico
+              </h4>
+              <label class="no-print inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input id="fcModuloActivo" type="checkbox" checked class="rounded border-slate-300" />
+                <span id="fcModuloLabel">Activo</span>
+              </label>
+            </div>
 
-        <!-- CUADRO 2: Módulo específico (estilo resaltado como tu captura) -->
-        <section id="cuadroModulo" class="bg-emerald-50/40 border border-emerald-200 rounded-2xl p-4 md:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 id="fcModuloTitulo" class="text-sm font-semibold text-teal-900">Módulo clínico</h3>
-            <span id="fcModuloAviso" class="text-xs text-slate-500"></span>
+            <div id="fcModuloCampos" class="space-y-3"></div>
           </div>
-          <div id="fcModuloGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-        </section>
+        </div>
 
-        <!-- Acciones de guardado -->
         <div class="no-print flex flex-wrap items-center gap-3">
-          <button id="btnGuardarFicha" type="button" class="bg-teal-700 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-teal-800">
+          <button id="btnGuardarFicha" type="button" class="bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-800">
             Guardar ficha clínica
           </button>
           <span id="fcMensaje" class="text-xs text-slate-600"></span>
         </div>
+      </section>
 
-        <!-- Historial existente de sesiones y actividades -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white border border-slate-200 rounded-2xl p-4">
-            <h4 class="text-xs font-semibold uppercase text-slate-500 mb-2">Sesiones registradas</h4>
-            <ul id="listaSesiones" class="space-y-1.5 text-sm text-slate-700"></ul>
+      <!-- SECCIÓN HISTORIAL / CONSULTAS + ACTIVIDADES (VISIBLE AL ENTRAR) -->
+      <section id="seccionHistorial" class="space-y-5">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-teal-900">Historial clínico por consultas / sesiones</h3>
+            <span id="histEstado" class="text-xs text-slate-500"></span>
           </div>
-          <div class="bg-white border border-slate-200 rounded-2xl p-4">
-            <h4 class="text-xs font-semibold uppercase text-slate-500 mb-2">Actividades del paciente</h4>
-            <ul id="listaActividades" class="space-y-1.5 text-sm text-slate-700"></ul>
-          </div>
-        </section>
-      </div>
-    </main>
+
+          <form id="formConsulta" class="no-print border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Fecha de consulta</label>
+                <input id="sesFecha" type="date" required class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Modalidad / tipo</label>
+                <select id="sesModalidad" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+                  <option value="Presencial">Presencial</option>
+                  <option value="Online">Online</option>
+                  <option value="Seguimiento breve">Seguimiento breve</option>
+                  <option value="Urgencia / Contención">Urgencia / Contención</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 mb-1">Estado emocional / cierre</label>
+                <input id="sesEstado" type="text" placeholder="Ej. Estable, angustia leve" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">Registro / evolución de la consulta</label>
+              <textarea id="sesNotas" rows="3" required placeholder="Motivo abordado, intervenciones, acuerdos..." class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnGuardarConsulta" type="submit" class="bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-900">
+                + Agregar al historial
+              </button>
+              <button id="btnCancelarEdicionConsulta" type="button" class="hidden border border-slate-300 bg-white px-3 py-2 rounded-lg text-sm">
+                Cancelar edición
+              </button>
+            </div>
+          </form>
+
+          <div id="timelineConsultas" class="space-y-2.5"></div>
+        </div>
+
+        <div class="border-t pt-4 space-y-3">
+          <h3 class="text-sm font-bold text-teal-900">Actividades / tareas del paciente</h3>
+          <form id="formActividad" class="no-print flex flex-wrap gap-2">
+            <input id="actTexto" type="text" placeholder="Nueva indicación o tarea entre sesiones..." class="flex-1 min-w-[220px] border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <button type="submit" class="border border-teal-700 text-teal-800 px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-50">
+              + Guardar actividad
+            </button>
+          </form>
+          <ul id="listaActividades" class="space-y-1.5 text-xs text-slate-700"></ul>
+        </div>
+      </section>
+    </div>
   </div>
 
   <!-- Modal Nuevo Paciente -->
-  <div id="modalNuevo" class="no-print hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg w-full max-w-md p-5 space-y-3">
+  <div id="modalNuevo" class="no-print hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-3">
       <h3 class="font-bold text-base text-teal-900">Nuevo paciente</h3>
       <div>
         <label class="block text-xs text-slate-600 mb-1">Nombre completo o código</label>
         <input id="nuevoNombre" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
       </div>
       <div>
-        <label class="block text-xs text-slate-600 mb-1">Tipo de caso inicial</label>
+        <label class="block text-xs text-slate-600 mb-1">Tipo de paciente / módulo inicial</label>
         <select id="nuevoTipoCaso" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="general">General / Psicoterapia</option>
           <option value="adicciones">Adicciones</option>
